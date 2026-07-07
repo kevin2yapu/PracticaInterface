@@ -9,5 +9,7 @@ package com.mycompany.practicaarquitectura1;
  * @author KEVIN
  */
 public interface Humano {
+    public void identificacion();
+    
     
 }
