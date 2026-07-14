@@ -1,4 +1,8 @@
 com\mycompany\practicaarquitectura1\Humano.class
-com\mycompany\practicaarquitectura1\Pais.class
-com\mycompany\practicaarquitectura1\Main.class
+Vista\Main.class
+com\mycompany\practicaarquitectura1\Estudiante.class
 com\mycompany\practicaarquitectura1\Direccion.class
+com\mycompany\practicaarquitectura1\Persona.class
+Controlador\ConexionBDD.class
+com\mycompany\practicaarquitectura1\Pais.class
+Controlador\PaisControlador.class
