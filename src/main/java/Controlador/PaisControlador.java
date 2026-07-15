@@ -12,15 +12,14 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import controlador.ConexionBDD;
 import java.util.ArrayList;
-
+import java.util.List;
 
 /**
- *
  * @author KEVIN
  */
 public class PaisControlador {
   
-   //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
+    //INSTANCIAR LA CONEXIÓN A LA BASE DE DATOS
     ConexionBDD conectar = new ConexionBDD();
     //CLASE QUE ME PERMITA CONECTARME DIRECTAMENTE A MYSQL
     Connection conectado = (Connection) conectar.conectar();
@@ -29,77 +28,49 @@ public class PaisControlador {
     //OBTENER RESULTADOS DE LA CONSULTA
     ResultSet resultado;
 
-    //MÉTODOS DE TRANSACCIONABILIDAD
+//    //MÉTODOS DE TRANSACCIONABILIDAD    
+    
     public void insertarPais(Pais p) {
-        //1.- UTILIZAR EXCEPCIÓN
-        try {//LANZAR TESTEAR UN CONJUNTO DE CÓDIGO 
-            String sentenciaSQL = "INSERT INTO pais(nombre,capital)values "
-                    + "('" + p.getNombre() + "','" + p.getCapita() + "')";
-            ejecutar = conectado.prepareCall(sentenciaSQL);
-            //TODA INSERCIÓN DEVUELVE UN ESTADO >0 CUANDO FUE FAVORABLE Y MENOR A O CUANDO NO SE REALIZÓ 
-            int res = ejecutar.executeUpdate();
-            if (res > 0) {
-                JOptionPane.showMessageDialog(null, 
-                        "País Creado con éxito");
-                ejecutar.close();
-            } else {
-                JOptionPane.showMessageDialog(null, 
-                        "El País no ha sido creado,"
-                        + " revise que los datos ingresados sean correctos");
-            }
-            conectado.close();
-
-            
-          
-        } catch (SQLException e) {
-            //CAPTURAR PARA DARLE UN TRATAMIENTO 
-            JOptionPane.showMessageDialog(null, 
-                    "Comuniquese con el Administrador para solicitar ayuda");
-            System.out.println("---------------" + e);
+    String sentenciaSQL = "INSERT INTO pais(nombre, capital) VALUES (?, ?)";
+    
+    try (Connection conLocal = conectar.conectar();
+         PreparedStatement ejecutarLocal = conLocal.prepareStatement(sentenciaSQL)) {
+        
+        ejecutarLocal.setString(1, p.getNombre());
+        ejecutarLocal.setString(2, p.getCapita());
+        
+        int res = ejecutarLocal.executeUpdate();
+        if (res > 0) {
+            JOptionPane.showMessageDialog(null, "País Creado con éxito");
+        } else {
+            JOptionPane.showMessageDialog(null, "El País no ha sido creado, revise los datos.");
         }
         
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(null, "Comuníquese con el Administrador para solicitar ayuda");
+        System.out.println("Error en insertar: " + e);
     }
+}
     
     
-    public ArrayList<String[]> obtenerPaises() {
-        ArrayList<String[]> lregistros = new ArrayList<>();
-        try {
-            String sentenciaSQL = "select *from paises;";
-            ejecutar = conectado.prepareCall(sentenciaSQL);
-            ResultSet res = ejecutar.executeQuery();
-            String[] listaPaises = new String[3];
-            
-            while (res.next()) {
-                listaPaises[0] = res.getInt("id") + "";
-                listaPaises[1] = res.getString("nombre");
-                listaPaises[2] = res.getString("capital");
-                lregistros.add(listaPaises);
-            }
-             ejecutar.close();
-            conectado.close();
-            return lregistros;
-        } catch (SQLException e) {
-            System.out.println("------" + e);
-        }
-            return lregistros;
-    }
-
+  
     
-    public void actualizarPais(int id, Pais p) {
     
+public void actualizarPais(int id, Pais p) {
+  
     String sentenciaSQL = "UPDATE pais SET nombre = ?, capital = ? WHERE id_pais = ?";
     
-    try (Connection conectado = conectar.conectar();
-         PreparedStatement ejecutar = conectado.prepareStatement(sentenciaSQL)) {
+    try (Connection conectadoLocal = conectar.conectar();
+         PreparedStatement ejecutar = conectadoLocal.prepareStatement(sentenciaSQL)) {
         
         ejecutar.setString(1, p.getNombre());
-        ejecutar.setString(2, p.getCapita());
+        ejecutar.setString(2, p.getCapita()); 
         ejecutar.setInt(3, id); 
         
         int res = ejecutar.executeUpdate();
         
         if (res > 0) {
-            JOptionPane.showMessageDialog(null, "¡País actualizado con éxito!");
+            JOptionPane.showMessageDialog(null, "País con ID " + id + " actualizado con exito");
         } else {
             JOptionPane.showMessageDialog(null, "No se encontró ningún país con el ID: " + id);
         }
@@ -108,6 +79,57 @@ public class PaisControlador {
         JOptionPane.showMessageDialog(null, "Error al actualizar: " + e.getMessage());
     }
 }
+
+
+public ArrayList<String[]> obtenerPaises() {
+    ArrayList<String[]> lregistros = new ArrayList<>();
+    try {
+        if (conectado == null || conectado.isClosed()) {
+            conectado = conectar.conectar();
+        }
+        
+        String sentenciaSQL = "SELECT * FROM pais;";
+        ejecutar = conectado.prepareStatement(sentenciaSQL); // Cambiado a prepareStatement por buena práctica
+        ResultSet res = ejecutar.executeQuery();
+        
+        while (res.next()) {
+            // ¡IMPORTANTE! Creamos un nuevo array en cada iteración
+            String[] listaPaises = new String[3]; 
+            listaPaises[0] = res.getInt("id_pais") + "";
+            listaPaises[1] = res.getString("nombre");
+            listaPaises[2] = res.getString("capital");
+            lregistros.add(listaPaises);
+        }
+        ejecutar.close();
+        conectado.close();
+        return lregistros;
+    } catch (SQLException e) {
+        System.out.println("Error al obtener países: " + e);
+    }
+    return lregistros;
+}
+
+
+    
+    public void eliminarPais(int id) {
+        String sentenciaSQL = "DELETE FROM pais WHERE id_pais = ?";
+        
+        try (Connection conectadoLocal = conectar.conectar();
+             PreparedStatement ejecutar = conectadoLocal.prepareStatement(sentenciaSQL)) {
+            
+            ejecutar.setInt(1, id);
+            int res = ejecutar.executeUpdate();
+            
+            if (res > 0) {
+                JOptionPane.showMessageDialog(null, "País " + id + " eliminado");
+            } else {
+                JOptionPane.showMessageDialog(null, "No se encontro el: " + id);
+            }
+            
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Error de SQL al eliminar: " + e.getMessage());
+        }
+    }
 }
 
 

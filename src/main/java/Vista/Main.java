@@ -5,6 +5,8 @@ import com.mycompany.practicaarquitectura1.Direccion;
 import com.mycompany.practicaarquitectura1.Estudiante;
 import com.mycompany.practicaarquitectura1.Pais;
 import controlador.ConexionBDD;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
@@ -19,30 +21,75 @@ public class Main {
         p.setCapita(JOptionPane.showInputDialog("Ingrese la capital:"));
 
        
-        PaisControlador pa = new PaisControlador();
+      PaisControlador pa = new PaisControlador();
         pa.insertarPais(p);
-      
-        String idInput = JOptionPane.showInputDialog("Ingrese el ID del país que desea modificar:");
+////      
 
-      if (idInput != null && !idInput.equals("")) {
-    try {
-        int idAModificar = Integer.parseInt(idInput);
+   
+
+
+
+String idInput = JOptionPane.showInputDialog("Ingrese el ID del país que desea modificar:");
+
+        if (idInput != null && !idInput.equals("")) {
+            try {
+                int idAModificar = Integer.parseInt(idInput);
+                
+             
+               Pais paisModificado = new Pais();
+                
+              
+                String nuevoNombre = JOptionPane.showInputDialog("Ingrese el nuevo nombre del país:");
+                paisModificado.setNombre(nuevoNombre);
+                
+                String nuevaCapital = JOptionPane.showInputDialog("Ingrese la nueva capital del país:");
+                paisModificado.setCapita(nuevaCapital);
                 
             
-                Pais paisModificado = new Pais();
-                paisModificado.setNombre(JOptionPane.showInputDialog("Ingrese el nuevo nombre del país:"));
-                paisModificado.setCapita(JOptionPane.showInputDialog("Ingrese la nueva capital:"));
-                
-               
-                pa.actualizarPais(idAModificar, paisModificado);
+               pa.actualizarPais(idAModificar, paisModificado);
                 
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(null, "El ID debe ser un número entero válido.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
+
        
-//        
-//        
+        String idInputEliminar = JOptionPane.showInputDialog("Ingrese el id del país que desea eliminar:");
+        
+        if (idInputEliminar != null && !idInputEliminar.equals("")) {
+            try {
+                int idAEliminar = Integer.parseInt(idInputEliminar);
+                pa.eliminarPais(idAEliminar);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null, "El ID debe ser un número entero válido.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+       
+        
+      
+      
+      
+        ArrayList<String[]> lista = pa.obtenerPaises();
+
+if (lista.isEmpty()) {
+    JOptionPane.showMessageDialog(null, "No hay países registrados en la base de datos.", "Lista de Países", JOptionPane.INFORMATION_MESSAGE);
+} else {
+    StringBuilder sb = new StringBuilder();
+    sb.append("=== PAÍSES REGISTRADOS ===\n\n");
+    
+    for (String[] registro : lista) {
+        sb.append("ID: ").append(registro[0])
+          .append("  |  Nombre: ").append(registro[1])
+          .append("  |  Capital: ").append(registro[2])
+          .append("\n");
+    }
+    
+    JOptionPane.showMessageDialog(null, sb.toString(), "Lista de Países", JOptionPane.INFORMATION_MESSAGE);
+}
+    
+
+      
+        
 //        Direccion d=new Direccion();
 //        d.setCalle("San Pablo");
 //        d.setCiudad("Ibarra");
@@ -86,7 +133,7 @@ public class Main {
 //        }
 //        
 //        e.setCedula(cedulaValida);
-        
+//        
 //        Direccion dir=new Direccion();
 //        dir.setCalle(JOptionPane.showInputDialog( "Ingrese el nombre de las calles"));
 //        dir.setCiudad(JOptionPane.showInputDialog("Ingrese la ciudad:"));
@@ -95,10 +142,11 @@ public class Main {
 //        JOptionPane.showMessageDialog(null, e.toString());
 //    
 //        System.out.println(e.toString());
-//        */
+        
            
-        // testing de la conexion
+         //testing de la conexion
         ConexionBDD prueba = new ConexionBDD();
         prueba.conectar();
     }
 }
+ 
