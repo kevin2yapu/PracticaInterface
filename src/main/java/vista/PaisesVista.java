@@ -72,6 +72,7 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
         });
 
         btnCrear.setText("Crear");
+        btnCrear.setBorder(null);
         btnCrear.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCrearActionPerformed(evt);
@@ -120,8 +121,8 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
                         .addGap(27, 27, 27)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnCrear)
-                                .addGap(18, 18, 18)
+                                .addComponent(btnCrear, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(jButton1)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(jButton2)
@@ -140,7 +141,7 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
                     .addGroup(layout.createSequentialGroup()
                         .addGap(165, 165, 165)
                         .addComponent(jButton4)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(46, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -202,12 +203,11 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
         return;
     }
     
-    // 2. Instanciar el objeto Pais con lo que está escrito en pantalla
     Pais p = new Pais();
     p.setNombre(nombre);
     p.setCapital(capital);
     
-    // 3. Invocar la clase Pdf pasándole el objeto
+    
     com.mycompany.practica.modelo.Pdf pdfGenerador = new com.mycompany.practica.modelo.Pdf();
     pdfGenerador.btnPDFActionPerformed(p);
     
@@ -219,7 +219,6 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
         // TODO add your handling code here:
         
         try {
-        // 1. Validar que el ID y los campos no estén vacíos
         if (txtId.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "ingrese el ID del país a actualizar.");
             return;
@@ -233,15 +232,14 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
             return;
         }
 
-        // 2. Recuperar el ID (lo convertimos a número)
+        
         int idPais = Integer.parseInt(txtId.getText().trim());
 
-        // 3. Crear el objeto Pais con los nuevos datos de las cajas de texto
+        
         Pais p = new Pais();
         p.setNombre(nombre);
         p.setCapital(capital);
 
-        // 4. Invocar al controlador para ejecutar la actualización
         PaisControlador pe = new PaisControlador();
         pe.actualizarPais(p, idPais);
 
@@ -256,7 +254,6 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
         // TODO add your handling code here:
         
         try {
-        // 1. Validar que el campo txtId no esté vacío
         String idStr = txtId.getText().trim();
         if (idStr.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Por favor, seleccione o ingrese el ID del país a inhabilitar.");
@@ -265,7 +262,7 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
 
         int idPais = Integer.parseInt(idStr);
 
-        // 2. Pedir confirmación al usuario
+        
         int confirmar = JOptionPane.showConfirmDialog(
             this, 
             "¿Está seguro de que desea inhabilitar este país?", 
@@ -273,12 +270,12 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
             JOptionPane.YES_NO_OPTION
         );
 
-        // 3. Si responde SI, ejecutamos el método
+        
         if (confirmar == JOptionPane.YES_OPTION) {
             PaisControlador pe = new PaisControlador();
             pe.inhabilitarPais(idPais);
             
-            // Limpiamos los campos de texto de la pantalla
+            
             txtId.setText("");
             txtNombre.setText("");
             txtCapital.setText("");
@@ -300,7 +297,7 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
 
       
         for (String[] registro : registrosPaisesMemoria) {
-            modelo.addElement(registro[1]); // registro[1] es el nombre del país
+            modelo.addElement(registro[1]); 
         }
 
         
@@ -359,6 +356,44 @@ private java.util.ArrayList<String[]> registrosPaisesMemoria = new java.util.Arr
     // End of variables declaration//GEN-END:variables
 
     private void mostrarListaPaises() {
-       
+        
+        PaisControlador pc = new PaisControlador();
+        registrosPaisesMemoria = pc.obtenerPaises(); 
+
+        if (registrosPaisesMemoria.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "No hay países activos registrados en la base de datos.");
+            return;
+        }
+
+        // 2. Crear una lista de opciones legibles para el usuario
+        String[] opciones = new String[registrosPaisesMemoria.size()];
+        for (int i = 0; i < registrosPaisesMemoria.size(); i++) {
+            String[] reg = registrosPaisesMemoria.get(i);
+            opciones[i] = reg[0] + " - " + reg[1] + " - " + reg[2] + "";
+        }
+
+        // 3. Mostrar el panel de selección con el listado
+        String seleccion = (String) javax.swing.JOptionPane.showInputDialog(
+            this,
+            "Seleccione un país para visualizar sus datos:",
+            "Lista de Países Activos",
+            javax.swing.JOptionPane.QUESTION_MESSAGE,
+            null,
+            opciones,
+            opciones[0]
+        );
+
+        // 4. Si el usuario selecciona un país de la lista, cargar sus datos automáticamente en los cuadros de texto
+        if (seleccion != null) {
+            for (String[] reg : registrosPaisesMemoria) {
+                String comparador = reg[0] + " - " + reg[1] + " (" + reg[2] + ")";
+                if (comparador.equals(seleccion)) {
+                    txtId.setText(reg[0]);     
+                    txtNombre.setText(reg[1]); 
+                    txtCapital.setText(reg[2]);
+                    break;
+                }
+            }
+        }
     }
 }

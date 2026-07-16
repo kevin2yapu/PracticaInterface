@@ -60,7 +60,6 @@ public class PaisControlador {
     ArrayList<String[]> lregistros = new ArrayList<>();
 
     try {
-        // Asegúrate de que tu consulta filtre los países que están activos
         String sentenciaSQL = "SELECT * FROM pais WHERE activo = 1;";
         ejecutar = conectado.prepareStatement(sentenciaSQL);
         ResultSet res = ejecutar.executeQuery();
@@ -68,7 +67,7 @@ public class PaisControlador {
         while (res.next()) {
             String[] listaPaises = new String[3];
             
-            // CORRECCIÓN CLAVE: Cambiar "id" por "id_pais"
+           
             listaPaises[0] = res.getInt("id_pais") + ""; 
             
             listaPaises[1] = res.getString("nombre");
@@ -87,13 +86,10 @@ public class PaisControlador {
     
     public void actualizarPais(Pais p, int id) {
     try {
-        // CORRECCIÓN: Cambiamos 'id' por 'id_pais' para que coincida con tu MySQL
         String sentenciaSQL = "UPDATE pais SET nombre = ?, capital = ? WHERE id_pais = ?;";
         
-        // Usamos con.prepareStatement que es el estándar correcto para PreparedStatement
         ejecutar = conectado.prepareStatement(sentenciaSQL);
         
-        // Pasamos los parámetros de forma limpia y segura
         ejecutar.setString(1, p.getNombre());
         ejecutar.setString(2, p.getCapital());
         ejecutar.setInt(3, id);
@@ -111,13 +107,13 @@ public class PaisControlador {
     } catch (SQLException e) {
         JOptionPane.showMessageDialog(null, "Error al actualizar en la base de datos.");
         System.out.println("Error Detallado de MySQL: " + e.getMessage());
-        e.printStackTrace(); // Esto te imprimirá en la consola de NetBeans el error exacto si persiste
+        e.printStackTrace(); 
     }
 }
    
     public void inhabilitarPais(int id) {
     try {
-        // Cambiamos el estado 'activo' a 0 para el id seleccionado
+        
         String sentenciaSQL = "UPDATE pais SET activo = 0 WHERE id_pais = ?;";
         ejecutar = conectado.prepareStatement(sentenciaSQL);
         ejecutar.setInt(1, id);
