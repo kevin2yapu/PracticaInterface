@@ -96,6 +96,9 @@ public class Main {
         eMaria.setIdEstudiante(100);
         System.out.println(eMaria.getIdEstudiante()+"\n"+eMaria.getNombre()+" "+eMaria.getApellidos()+eMaria.getCedula());
         
+      
+      
+    }
     }
     
-}
+
